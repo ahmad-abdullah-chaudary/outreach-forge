@@ -170,3 +170,4 @@ If OutReachForge saves you recurring SaaS fees or helps power your outreach, con
 - **Binance UID**: `573493421`
 - **Bitcoin (BTC)**: `1C7w4x5mbkxYedKQVQJboFrbPGtdSJHY7i`
 - **USDT (BEP-20)**: `0xf756ffee4a07e8e52f002920f3dc472af859e4a1`
+- **Sponsorship & Partnership Requests**: Love OutReachForge and want to sponsor ongoing maintenance or help build more tools like this? Email **[ahmadabdullahchaudary@gmail.com](mailto:ahmadabdullahchaudary@gmail.com?subject=OutReachForge%20Sponsorship%20Inquiry)** or **[info@chaudaryglobal.com](mailto:info@chaudaryglobal.com)**.
