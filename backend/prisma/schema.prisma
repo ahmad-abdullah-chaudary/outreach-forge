@@ -1,0 +1,297 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("viewer")
+  twofa     Boolean  @default(false)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Domain {
+  id                String   @id @default(uuid())
+  workspaceId       String?
+  domain_name       String   @unique
+  spf_verified      Boolean  @default(false)
+  dkim_verified     Boolean  @default(false)
+  dmarc_verified    Boolean  @default(false)
+  daily_limit       Int      @default(1000)
+  reputation_score  Float    @default(0)
+  status            String   @default("retired")
+  emails_today      Int      @default(0)
+  bounce_rate       Float    @default(0)
+  spam_rate         Float    @default(0)
+  dkim_fail_rate    Float    @default(0)
+  createdAt         DateTime @default(now())
+  tracking_domain   String?
+  tracking_verified Boolean  @default(false)
+  custom_return_path String?  // Elite: for bounce alignment
+  inboxes           Inbox[]
+
+  @@index([status])
+  @@index([reputation_score])
+}
+
+model Inbox {
+  id               String    @id @default(uuid())
+  workspaceId      String?
+  email            String    @unique
+  display_name     String
+  domainId         String
+  provider         String    @default("Google Workspace")
+  smtp_host        String
+  smtp_port        Int       @default(587)
+  smtp_user        String
+  smtp_pass        String
+  imap_host        String?
+  imap_port        Int?      @default(993)
+  status           String    @default("warming")
+  warmup_day       Int       @default(0)
+  warmup_complete  Boolean   @default(false)
+  daily_limit      Int       @default(35)
+  sent_today       Int       @default(0)
+  replied          Int       @default(0)
+  health_score     Float     @default(0.1)
+  reputation_score Float     @default(0.5)
+  spam_complaints  Int       @default(0)
+  opens_count      Int       @default(0)
+  clicks_count     Int       @default(0)
+  imap_idle        Boolean   @default(false)
+  last_reply_check DateTime?
+  signature        String?
+  auto_ramp        Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  domain           Domain    @relation(fields: [domainId], references: [id], onDelete: Cascade)
+
+  @@index([domainId])
+  @@index([status])
+}
+
+model Campaign {
+  id                String    @id @default(uuid())
+  workspaceId       String?
+  name              String
+  status            String    @default("draft")
+  lead_source_id    String?
+  sequenceId        String
+  domain_pool       String[]
+  inbox_pool        String[]
+  daily_limit       Int       @default(100)
+  send_window_start String    @default("08:00")
+  send_window_end   String    @default("18:00")
+  send_days         String[]  @default(["mon", "tue", "wed", "thu", "fri"])
+  timezone_mode     String    @default("lead_local")
+  plain_text_only   Boolean   @default(false)
+  stop_on_company_reply Boolean @default(true)
+  domain_hourly_cap Int       @default(50)
+  bounce_threshold  Float     @default(0.05)
+  reply_rate_floor  Float     @default(0.01)
+  sent              Int       @default(0)
+  sent_today        Int       @default(0)
+  replied           Int       @default(0)
+  bounced           Int       @default(0)
+  unsubscribed      Int       @default(0)
+  opens             Int       @default(0)
+  clicks            Int       @default(0)
+  track_opens       Boolean   @default(true)
+  track_clicks      Boolean   @default(true)
+  is_subsequence    Boolean   @default(false)
+  parent_campaign_id String?
+  trigger_status    String?
+  createdAt         DateTime  @default(now())
+  startedAt         DateTime?
+  completedAt       DateTime?
+  sequence          Sequence  @relation(fields: [sequenceId], references: [id])
+  leads             Lead[]
+
+  @@index([status])
+  @@index([sequenceId])
+}
+
+model Sequence {
+  id          String         @id @default(uuid())
+  workspaceId String?
+  name        String
+  campaigns Campaign[]
+  steps     SequenceStep[]
+}
+
+model SequenceStep {
+  id         String   @id @default(uuid())
+  step       Int
+  delay_days Int      @default(3)
+  subject    String
+  body       String
+  variables  String[]
+  sequenceId String
+  replies    Int      @default(0)
+  sends      Int      @default(0)
+  variants   Json     @default("[]")
+  auto_winner Boolean @default(true)
+  winner_min_sends Int @default(100)
+  sequence   Sequence @relation(fields: [sequenceId], references: [id], onDelete: Cascade)
+}
+
+model Lead {
+  id                 String    @id @default(uuid())
+  workspaceId        String?
+  first_name         String
+  last_name          String?
+  email              String    @unique
+  company            String?
+  website            String?
+  city               String?
+  industry           String?
+  campaignId         String?
+  status             String    @default("pending")
+  bounce_type        String?
+  sequence_step      Int       @default(0)
+  suppressed         Boolean   @default(false)
+  suppression_reason String?
+  last_contacted     DateTime?
+  last_message_id    String?
+  custom_fields      Json      @default("{}")
+  createdAt          DateTime  @default(now())
+  variant_id         String?
+  category           String?   // interested, opt_out, neutral
+  opens_count        Int       @default(0)
+  clicks_count       Int       @default(0)
+  snoozed_until      DateTime?
+  ooo_resume_at      DateTime?
+  deal_value         Float     @default(0)
+  pipeline_stage     String    @default("new")
+  campaign           Campaign? @relation(fields: [campaignId], references: [id])
+
+  @@index([campaignId])
+  @@index([status])
+  @@index([email])
+}
+
+
+model Link {
+  id        String   @id @default(uuid())
+  leadId    String
+  url       String
+  clicks    Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([leadId])
+}
+
+model SentimentLog {
+  id        String   @id @default(uuid())
+  leadId    String
+  text      String
+  category  String
+  ts        DateTime @default(now())
+
+  @@index([leadId])
+  @@index([category])
+}
+
+model EmailMessage {
+  id         String   @id @default(uuid())
+  messageId  String?
+  inReplyTo  String?
+  direction  String   // outbound | inbound
+  fromEmail  String
+  toEmail    String
+  subject    String
+  bodyText   String
+  bodyHtml   String?
+  inboxId    String?
+  leadId     String
+  campaignId String?
+  variantId  String?
+  openedAt   DateTime?
+  clickedAt  DateTime?
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([leadId, createdAt])
+  @@index([inboxId])
+  @@index([campaignId])
+  @@index([direction])
+}
+
+model Webhook {
+  id          String   @id @default(uuid())
+  workspaceId String?
+  url         String
+  events    String[]
+  active    Boolean  @default(true)
+  secret    String
+  createdAt DateTime @default(now())
+}
+
+model ApiKey {
+  id        String    @id @default(uuid())
+  name      String
+  key       String    @unique
+  active    Boolean   @default(true)
+  last_used DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model AuditLog {
+  id     String   @id @default(uuid())
+  ts     DateTime @default(now())
+  event  String
+  lead   String?
+  domain String?
+  result String
+  ip     String?
+  user   String?
+
+  @@index([ts])
+  @@index([event])
+  @@index([lead])
+}
+
+model Setting {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}
+
+model ReplyTemplate {
+  id        String   @id @default(uuid())
+  name      String
+  subject   String?
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model Workspace {
+  id          String   @id @default(uuid())
+  name        String
+  portalToken String   @unique @default(uuid())
+  createdAt   DateTime @default(now())
+}
+
+model AiDraft {
+  id         String   @id @default(uuid())
+  leadId     String
+  inboxId    String?
+  subject    String
+  body       String
+  intent     String   @default("interested")
+  confidence Float    @default(0.85)
+  status     String   @default("pending")
+  createdAt  DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([leadId])
+}

@@ -1,0 +1,57 @@
+{
+  "unit": "utils/engine-vitals.js",
+  "files": 2,
+  "fingerprint": "ea27628d42fc4097",
+  "file_sha256": {
+    "utils/aiClient.js": "909802106f0be45734d5db535b919b1884446f518e25092c8c8e7cae6d4e06b2",
+    "utils/engine-vitals.js": "d5b42003f88becba5e2835a7c491cc28c48d6d5f43d8105d2ee9b62bbf44b69d"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 223,
+  "cases_hash": "24f781ec0364b21c",
+  "coverage": {
+    "lines": 94,
+    "reached": 54,
+    "files": [
+      {
+        "file": "utils/engine-vitals.js",
+        "lines": 94,
+        "reached": 54,
+        "missed": "11-12, 14-15, 17-21, 23-24, 30-36, 54-55, 83-84, 89-106"
+      }
+    ]
+  },
+  "generated": 223,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "utils/engine-vitals.js"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.19.0",
+    "v8": "13.6.233.17-node.51",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026b",
+    "cldr": "48.0",
+    "intl_locale": "en-GB"
+  }
+}

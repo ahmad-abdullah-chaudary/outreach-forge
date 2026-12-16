@@ -1,0 +1,354 @@
+
+OutreachForge
+Advanced Cold Email Infrastructure Platform
+Product Requirements Document  |  v2.0  |  Confidential
+
+100,000+
+Emails / Month	5,000+
+Emails / Day	100+
+Inbox Identities
+
+ 
+1. Executive Summary
+Product Vision
+OutreachForge is a self-hosted, enterprise-grade cold email automation platform enabling teams to safely send 10k–100k+ emails per month. It provides full infrastructure control over multi-domain sending, automated inbox warmup, deliverability optimization, and campaign analytics — replicating and exceeding the capabilities of Instantly, Smartlead, and Lemlist.
+
+1.1 Strategic Goals
+Goal	Target	Priority
+Sending volume	100,000+ emails/month	P0
+Daily throughput	3,000–5,000 emails/day	P0
+Inbox management	100+ inbox identities	P0
+Domain management	20+ sending domains	P0
+Deliverability rate	>95% inbox placement	P0
+Warmup automation	Full auto-ramp over 20 days	P1
+Reply detection latency	<60 seconds	P1
+Campaign sequence depth	Up to 10 follow-up steps	P1
+
+1.2 Competitive Positioning
+Feature	Instantly	Smartlead	Lemlist	OutreachForge
+Self-hosted	No	No	No	Yes
+Full SMTP control	Partial	Partial	No	Yes
+Custom warmup network	No	Yes	No	Yes
+Open source extensible	No	No	No	Yes
+Data sovereignty	No	No	No	Yes
+Unlimited inboxes	Paid tier	Paid tier	Limited	Yes
+
+ 
+2. PRD Validation & Gap Analysis
+Validation Status
+The original PRD covers a strong architectural foundation. This section identifies missing requirements, technical risks, and areas needing additional specification before development begins.
+
+2.1 Critical Gaps Identified
+Gap Area	Risk Level	Description	Recommendation
+Unsubscribe compliance	CRITICAL	No CAN-SPAM/GDPR unsubscribe flow defined	Require one-click unsubscribe header + landing page in all emails
+Bounce handling	CRITICAL	Hard vs soft bounce distinction missing	Hard bounce = permanent suppression; soft bounce = retry logic with backoff
+Data retention policy	HIGH	No GDPR data deletion / retention rules	Define lead data lifecycle: active, archived, deletion on request
+Multi-tenancy	HIGH	PRD implies single-user; SaaS mode unclear	Define if platform supports multiple users/teams with RBAC
+Rate limit per provider	HIGH	Google/M365 limits not addressed	Google: 500/day free; Workspace: 2000/day. Must enforce per-account
+SMTP credential rotation	HIGH	No key rotation strategy defined	Encrypt with AES-256, support rotation without campaign disruption
+Webhook / API output	MEDIUM	No outbound webhook spec for CRM sync	Define webhook events: reply, bounce, meeting booked
+Suppression list	MEDIUM	Global opt-out list not defined	Maintain cross-campaign suppression list for unsubscribes + bounces
+Audit logging	MEDIUM	No audit trail for compliance	Log all send events with timestamp, IP, domain, result
+SLA / uptime target	MEDIUM	No availability requirements stated	Define: 99.5% uptime, queue durability on restart, graceful shutdown
+
+2.2 Technical Risks
+Risk: Google/Microsoft OAuth Blocks
+Google Workspace and Microsoft 365 actively detect and block SMTP abuse patterns. Sending 35 emails/day per inbox is safe, but rapid ramp-up will trigger security holds. Warmup must be gradual and mimic organic behavior precisely.
+
+Risk: IP Reputation & Shared Infrastructure
+If deployed on cloud VMs with shared IPs (AWS, DigitalOcean), the sending IP may already carry a poor reputation. Recommend dedicated IPs with a ramp-up period, or use provider SMTP relays (Hostinger, Postmark) for initial sends.
+
+Risk: Queue Durability
+BullMQ with Redis is a solid choice, but Redis is in-memory by default. Without Redis persistence (AOF + RDB), a restart will lose queued emails. Require Redis persistence configuration in deployment docs.
+
+ 
+3. System Architecture
+3.1 Architecture Diagram
+High-level component flow:
+[ User Dashboard (Next.js + Tailwind) ]
+         |
+[ REST API (Express.js + Auth Middleware) ]
+         |
+[ Campaign Engine ] -- [ Lead Manager ] -- [ Personalization Engine ]
+         |
+[ Alias + Domain Rotation Engine ]
+         |
+[ BullMQ Send Queue ] <--> [ Redis (Persistent) ]
+    |            |           |
+[ SMTP Worker 1 ] [ SMTP Worker 2 ] [ SMTP Worker N ]
+         |
+[ Inbox Monitor (IMAP/ImapFlow) ] + [ Warmup Engine ]
+         |
+[ Analytics + Reputation System ] --> [ PostgreSQL ]
+
+3.2 Tech Stack — Validated
+Layer	Technology	Justification	Version Target
+Frontend	Next.js + Tailwind CSS	SSR, fast routing, component ecosystem	Next.js 14+
+State management	React Query + Zustand	Server state + client UI state separation	Latest stable
+API	Node.js + Express.js	Async I/O, ecosystem maturity for email tasks	Node 20 LTS
+Primary DB	PostgreSQL	ACID transactions, JSON columns for templates	PostgreSQL 16
+Cache / Queue broker	Redis (with AOF persistence)	BullMQ dependency; must enable persistence	Redis 7+
+Job queue	BullMQ	Priority queues, delayed jobs, rate limiting	Latest stable
+SMTP client	Nodemailer	Battle-tested, multi-provider support	Latest stable
+IMAP client	ImapFlow	Modern IMAP library, streaming support	Latest stable
+Auth	JWT + bcrypt	Stateless auth, secure password hashing	—
+Encryption	AES-256-GCM	For SMTP credential encryption at rest	—
+
+ 
+4. Core Module Specifications
+4.1 Multi-Domain Sending Infrastructure
+Domain Configuration Schema
+Field	Type	Required	Notes
+domain_id	UUID	Yes	Primary key
+domain_name	string	Yes	e.g. outreach-domain1.com
+spf_verified	boolean	Yes	Must be true to enable
+dkim_verified	boolean	Yes	Must be true to enable
+dmarc_verified	boolean	Yes	Must be true to enable
+daily_limit	integer	Yes	Sum of all inbox limits on domain
+reputation_score	float	System	0.0–1.0, auto-updated
+status	enum	System	active | paused | warming | retired
+created_at	timestamp	System	Auto-populated
+
+Sending Capacity Planning
+Scale Tier	Domains	Inboxes/Domain	Emails/Inbox/Day	Daily Total	Monthly Total
+Starter	5	3	25	375	11,250
+Growth	10	4	30	1,200	36,000
+Scale	20	5	35	3,500	105,000
+Enterprise	50	5	40	10,000	300,000
+
+DNS Requirement
+Before any domain is activated for sending, the system must verify SPF (TXT record), DKIM (via selector lookup), and DMARC (policy must be at minimum p=none). Campaigns cannot be started on unverified domains. The UI should provide a step-by-step DNS setup wizard with real-time verification status.
+
+4.2 Campaign System
+Campaign Data Model
+Field	Type	Notes
+campaign_id	UUID	Primary key
+name	string	User-defined
+status	enum	draft | active | paused | completed | error
+lead_source_id	UUID	FK to lead list
+sequence_id	UUID	FK to email sequence
+domain_pool	UUID[]	Array of allowed domain IDs
+inbox_pool	UUID[]	Array of allowed inbox IDs
+daily_limit	integer	Max emails/day across all inboxes
+send_window_start	time	e.g. 08:00 in lead's local timezone
+send_window_end	time	e.g. 18:00 in lead's local timezone
+timezone_mode	enum	lead_local | fixed
+bounce_threshold	float	Default: 0.05 (5%). Pause if exceeded
+reply_rate_floor	float	Default: 0.01 (1%). Alert if below
+created_at	timestamp	Auto
+started_at	timestamp	When first email sent
+completed_at	timestamp	When all leads exhausted
+
+4.3 Lead Management
+Lead Schema (Enhanced)
+Field	Type	Notes
+lead_id	UUID	Primary key
+first_name	string	—
+last_name	string	—
+email	string	Unique, indexed
+company	string	—
+website	string	—
+city	string	For {{city}} personalization
+industry	string	For segmentation
+campaign_id	UUID	FK to campaign
+status	enum	pending | sent | replied | bounced | unsubscribed | opted_out
+bounce_type	enum	null | hard | soft
+last_contacted	timestamp	Updated on each send
+sequence_step	integer	Current step (0 = not started)
+suppressed	boolean	Global suppression flag
+suppression_reason	string	bounce | unsubscribe | manual | complaint
+custom_fields	JSONB	Arbitrary k/v for additional variables
+
+Suppression List — Required
+A global suppression list must be maintained across all campaigns. When a lead unsubscribes, bounces (hard), or marks email as spam, their email address must be added to the global suppression list. Any future campaign must check this list before sending. This is required for CAN-SPAM compliance.
+
+ 
+4.4 Email Queue & Scheduler
+Queue Architecture
+Queue Name	Worker Count	Priority	Purpose
+email:send	3–5 (configurable)	High	Primary outbound send queue
+email:warmup	1–2	Low	Warmup emails (yields to send queue)
+email:followup	2	High	Scheduled follow-up triggers
+inbox:monitor	1 per provider	Medium	IMAP polling for replies
+deliverability:check	1	Low	Periodic domain health checks
+analytics:flush	1	Low	Batch write analytics to PostgreSQL
+
+Delay & Rate Rules
+•	Random inter-email delay: 30–120 seconds (configurable min/max)
+•	Sending window enforced in lead's local timezone when timezone_mode = lead_local
+•	Per-inbox daily limit enforced by queue; job rejected if limit reached
+•	Per-domain daily limit as secondary guard
+•	Exponential backoff on SMTP errors: 1min, 5min, 15min, 1hr, then fail
+
+4.5 Inbox Warmup System
+Warmup Schedule (Default)
+Day	Emails Sent	Expected Replies	Actions
+Day 1–3	5/day	3–4	Replies + mark important
+Day 4–7	10/day	7–8	Replies + forward threads
+Day 8–14	20/day	15+	Replies + remove from spam
+Day 15–20	30/day	20+	Full engagement simulation
+Day 21+	35/day (full capacity)	25+	Normal operation
+
+Warmup Network Behavior
+•	Warmup pool must contain minimum 20 inboxes for realistic simulation
+•	Each warmup email must contain randomized, human-like content (not identical)
+•	Reply rate target: >80% of warmup emails receive reply
+•	20% of warmup emails should be rescued from spam folder by warmup peer
+•	Warmup must be paused if a real campaign is hitting the same inbox at high volume
+
+4.6 Deliverability Optimizer
+Metric	Warning Threshold	Pause Threshold	Action
+Bounce rate	>3%	>5%	Reduce volume, check DNS
+Spam complaints	>0.1%	>0.3%	Pause domain, review content
+Reply rate	<2%	<1% (3-day avg)	Flag for review, adjust content
+Hard bounces (24h)	>10 absolute	>25 absolute	Pause inbox immediately
+DKIM fail rate	>0%	>1%	Pause domain, alert user
+Domain reputation score	<0.5	<0.3	Retire domain from rotation
+
+4.7 Reply Detection Engine
+IMAP Polling Specification
+•	Library: ImapFlow (streaming IMAP client)
+•	Poll interval: 60 seconds per inbox (configurable)
+•	Idle mode (IMAP IDLE) preferred when provider supports it
+•	Reply matching: match In-Reply-To and References headers to sent Message-ID
+•	Thread detection: Mark entire thread as replied, not just first reply
+
+On Reply Detected
+•	Set lead.status = replied
+•	Cancel all pending follow-up jobs for this lead in BullMQ
+•	Record reply timestamp and extract reply content preview
+•	Emit webhook event: reply_received (if webhook configured)
+•	Send real-time notification to dashboard via WebSocket
+
+4.8 Personalization Engine
+Supported Variables
+Variable	Source	Fallback
+{{first_name}}	lead.first_name	there
+{{last_name}}	lead.last_name	
+{{company}}	lead.company	your company
+{{website}}	lead.website	
+{{city}}	lead.city	your area
+{{industry}}	lead.industry	your industry
+{{sender_name}}	inbox.display_name	Required — no fallback
+{{custom.*}}	lead.custom_fields[key]	Configurable per-template
+
+Enhanced: AI Personalization (Recommended Future Feature)
+Consider a Phase 2 integration with Claude API to generate hyper-personalized first lines based on company website content or LinkedIn profile data. This can increase reply rates by 2–3x over template-only approaches.
+
+ 
+5. Legal & Compliance Requirements
+CRITICAL: Compliance is Non-Negotiable
+Cold email platforms are subject to CAN-SPAM (US), CASL (Canada), and GDPR (EU). Failure to implement required features exposes users to significant legal liability. These requirements must be P0 and cannot be deferred.
+
+Requirement	Regulation	Implementation
+Physical mailing address in every email	CAN-SPAM	Required footer field in all templates
+One-click unsubscribe	CAN-SPAM + RFC 8058	List-Unsubscribe header + landing page
+Honor unsubscribe within 10 business days	CAN-SPAM	Immediate suppression on click
+No deceptive subject lines	CAN-SPAM	Warn user if subject contains RE: / FWD: falsely
+Right to erasure (data deletion)	GDPR	Lead deletion API + audit log
+Data processing agreement	GDPR	Required for EU users; display in onboarding
+Consent records	CASL	Store lead source + consent timestamp
+No purchased list auto-import	GDPR / CASL	Warn on bulk import; require source declaration
+
+6. Security Requirements
+6.1 Authentication & Authorization
+•	JWT-based authentication with refresh token rotation
+•	bcrypt password hashing (minimum cost factor: 12)
+•	Role-based access control (RBAC): Admin, Campaign Manager, Viewer
+•	2FA/TOTP support (recommended, Phase 2)
+•	Session timeout: configurable, default 24 hours
+
+6.2 Data Encryption
+•	SMTP credentials encrypted at rest using AES-256-GCM
+•	Encryption keys stored separately from data (environment variable or secrets manager)
+•	TLS 1.2+ enforced for all SMTP connections (STARTTLS or SSL/TLS)
+•	HTTPS enforced for all API endpoints
+•	Database connections over TLS
+
+6.3 API Security
+•	Rate limiting: 100 req/min per authenticated user, 10 req/min unauthenticated
+•	Input validation and sanitization on all endpoints
+•	SQL injection protection via parameterized queries / ORM
+•	CORS policy: whitelist production domains only
+•	API key support for programmatic access (separate from user JWT)
+
+7. Analytics & Reporting
+7.1 Dashboard Metrics (Real-Time)
+Metric	Refresh Rate	Display
+Emails sent today	Real-time	Counter + trend sparkline
+Active campaigns	Real-time	Count + status breakdown
+Global reply rate	5 minutes	Percentage + 7-day trend
+Global bounce rate	5 minutes	Percentage with warning threshold
+Inbox health scores	Hourly	Per-domain + per-inbox heatmap
+Warmup progress	Real-time	Per-inbox progress bars
+Queue depth	30 seconds	Jobs pending / processing / failed
+
+7.2 Campaign Analytics
+Metric	Calculation	Notes
+Delivery rate	Delivered / Sent	Should be >95%
+Open rate	Opens / Delivered	Requires tracking pixel
+Reply rate	Replies / Delivered	Primary success metric
+Bounce rate	Bounces / Sent	Hard + soft tracked separately
+Unsubscribe rate	Unsubs / Delivered	Alert if >0.5%
+Sequence completion	Completed / Started	Leads who went through all steps
+Meetings booked	Manual or via webhook	From calendar integration
+
+ 
+8. API Specification (Key Endpoints)
+Method	Endpoint	Description
+POST	/api/auth/login	Authenticate user, return JWT
+POST	/api/campaigns	Create new campaign
+GET	/api/campaigns/:id/stats	Campaign analytics
+POST	/api/campaigns/:id/start	Start campaign
+POST	/api/campaigns/:id/pause	Pause campaign
+POST	/api/leads/import	Bulk CSV import with dedup
+DELETE	/api/leads/:id	GDPR delete + suppress
+GET	/api/domains	List all domains + health
+POST	/api/domains/:id/verify	Trigger DNS verification
+GET	/api/inboxes	List inboxes + warmup status
+GET	/api/analytics/overview	Global dashboard metrics
+POST	/api/webhooks	Register outbound webhook
+GET	/api/queue/status	Queue depth + worker health
+
+9. Deployment & Infrastructure
+9.1 Minimum Production Requirements
+Component	Minimum Spec	Recommended Spec	Notes
+API server	2 vCPU, 4GB RAM	4 vCPU, 8GB RAM	Horizontal scale with load balancer
+Worker nodes	2 vCPU, 2GB RAM each	4 vCPU, 4GB RAM each	1 node per 25 inboxes
+PostgreSQL	2 vCPU, 4GB RAM	4 vCPU, 8GB RAM + read replica	Enable connection pooling (PgBouncer)
+Redis	1 vCPU, 2GB RAM	2 vCPU, 4GB RAM	Enable AOF + RDB persistence
+Storage	50GB SSD	200GB SSD	For logs, attachments, analytics
+
+9.2 Environment Variables (Required)
+Variable	Purpose	Sensitive
+DATABASE_URL	PostgreSQL connection string	Yes
+REDIS_URL	Redis connection string	Yes
+JWT_SECRET	JWT signing key (32+ chars)	Yes
+SMTP_ENCRYPTION_KEY	AES-256 key for credential encryption	Yes
+WEBHOOK_SECRET	HMAC secret for outbound webhooks	Yes
+APP_URL	Public URL for unsubscribe links	No
+NODE_ENV	production | development	No
+QUEUE_CONCURRENCY	Parallel sends per worker	No
+LOG_LEVEL	error | warn | info | debug	No
+
+ 
+10. Development Milestones
+Phase	Duration	Deliverables	Exit Criteria
+Phase 1: Foundation	Weeks 1–3	Auth, DB schema, campaign CRUD, lead import, basic SMTP send	Can send 1 email via UI
+Phase 2: Core Engine	Weeks 4–7	Queue system, domain rotation, personalization, follow-ups	Can run a 5-step campaign to 100 leads
+Phase 3: Warmup + Monitoring	Weeks 8–11	Warmup engine, IMAP reply detection, deliverability rules	Warmup auto-runs; replies auto-detected
+Phase 4: Analytics + Compliance	Weeks 12–14	Dashboard analytics, unsubscribe flow, suppression list, audit log	CAN-SPAM compliant; analytics live
+Phase 5: Hardening + Scale	Weeks 15–18	Load testing, security audit, worker scaling, docs, deployment guide	Can sustain 5,000 emails/day for 7 days
+
+11. Open Questions (Must Resolve Before Development)
+#	Question	Owner	Impact
+1	Will the platform support multiple users/teams, or single-user only?	Product	Determines RBAC scope and data isolation architecture
+2	Is open-source licensing required, or proprietary?	Legal/Product	Affects dependency selection and distribution model
+3	Which cloud provider is the primary deployment target?	Infra	Affects IP reputation strategy and networking config
+4	Will tracking pixels be used for open-rate tracking?	Product	Privacy implications; GDPR consent required
+5	Should warmup network be internal only, or join a shared warmup pool?	Product	Shared pools carry cross-contamination risk
+6	Is calendar/CRM integration (HubSpot, Salesforce) in scope?	Product	Significant scope increase if yes
+7	What is the acceptable data retention period for sent email logs?	Legal	Compliance and storage cost implications
+
+Document Status: DRAFT v2.0  |  Last Updated: 2026  |  Review Required Before Development Start
+

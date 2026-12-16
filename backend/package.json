@@ -1,0 +1,42 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "worker:email": "node workers/emailWorker.js",
+    "worker:reply": "node workers/replyMonitor.js",
+    "worker:cron": "node workers/cronWorker.js",
+    "worker:warmup": "node workers/warmupWorker.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bcrypt": "^6.0.0",
+    "bullmq": "^5.70.4",
+    "city-timezones": "^1.3.3",
+    "cors": "^2.8.6",
+    "dns-packet": "^5.6.1",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "imapflow": "^1.2.12",
+    "ioredis": "^5.10.0",
+    "jsonwebtoken": "^9.0.3",
+    "luxon": "^3.7.2",
+    "mailparser": "^3.9.3",
+    "next": "^16.1.6",
+    "node-cron": "^4.2.1",
+    "nodemailer": "^8.0.1",
+    "pg": "^8.20.0",
+    "prisma": "^5.22.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "ts-node": "^10.9.2"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "outreachforge-desktop",
+  "version": "1.0.0",
+  "description": "OutReachForge — Self-Hosted Cold Email Infrastructure Desktop App",
+  "main": "main.js",
+  "author": "Ahmad Abdullah Chaudary <ahmadabdullahchaudary@gmail.com>",
+  "homepage": "https://chaudaryglobal.com",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.chaudaryglobal.outreachforge",
+    "productName": "OutReachForge",
+    "copyright": "Copyright © 2026 Ahmad Abdullah Chaudary (Chaudary Global)",
+    "directories": {
+      "output": "dist-installer"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "../backend/**/*",
+      "!../backend/node_modules/.cache/**",
+      "!../backend/*.log",
+      "../frontend/dist/**/*"
+    ],
+    "asarUnpack": [
+      "../backend/generated/sqlite-client/**",
+      "../backend/node_modules/bcrypt/**",
+      "../backend/node_modules/@prisma/**"
+    ],
+    "win": {
+      "publisherName": "Ahmad Abdullah Chaudary",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "OutReachForge"
+    }
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "^25.1.8"
+  }
+}

@@ -1,0 +1,63 @@
+🐣 OutReachForge: The Beginner's Handbook
+Welcome to OutReachForge! This guide is designed to take you from "Zero" to "First Campaign" in 10 minutes. No complicated jargon—just step-by-step instructions and copy-paste values.
+
+🏁 Step 1: Start the Engine (Every Time)
+To use the platform, you must have the engine running on your computer.
+
+Find the 
+force-stop.bat
+ file in your folder. Double-click it. (This cleans up any old hidden processes).
+Find the 
+start-stack.bat
+ file. Double-click it.
+Wait. Four black windows (terminals) will open. Do NOT close them!
+Open your browser and go to: http://localhost:5173
+Login:
+Email: admin@outreachforge.io
+Password: password
+🛡️ Step 2: The "Copy-Paste" DNS Guide
+To send emails that don’t land in spam, you need to tell your Domain Provider (GoDaddy, Cloudflare, etc.) that OutReachForge has permission to send for you.
+
+Go to your Domain's DNS Settings and add these EXACT values: (Replace yourdomain.com with your real domain name)
+
+Type	Name/Host	Value (Copy-Paste This)	What it does
+TXT	@	v=spf1 include:_spf.google.com ~all	Gives Gmail permission to send.
+TXT	_dmarc	v=DMARC1; p=quarantine; rua=mailto:admin@yourdomain.com	Protects your domain from hackers.
+CNAME	link	your-server-address.com	Ghost Tracking: Masks your links.
+CNAME	bounce	your-server-address.com	Pro Alignment: Hides your server info.
+MX	bounce	10 your-server-address.com	Makes your "unbannable" profile 100%.
+🎨 Step 3: Using the Platform (User Guide)
+1. The Dashboard (Command Center)
+Neural Interest: This is your "Scoreboard." It shows how many people the AI thinks are actually interested in talking to you.
+Pipeline Potency: A high % means your emails are working!
+2. Email Sequences (The Content)
+Think of this as your "Automatic Follow-up" machine.
+
+Step 1: Your first email.
+Step 2: Sent automatically if they don't reply.
+PRO TIP (Spintax): Use {Hi|Hello|Hey} in your subject lines. The machine will randomly pick one for every person, making you impossible to track or block.
+3. Leads (The VIPs)
+Importing: Click Import CSV and paste your list of emails.
+AI Sentiment: Look at the "Sentiments" column. The AI will label people as INTERESTED or OPT_OUT automatically.
+Auto-Stop: If someone says "Remove me," the platform stops sending to them instantly to protect your domain.
+🚀 Your First Campaign Checklist
+Follow these 5 steps to launch:
+
+Add your Domain: Go to the Domains tab, add your domain (e.g., google.com), and click "Verify DNS."
+Add an Inbox: Go to the Inboxes tab. Connect your Gmail/Outlook using an App Password.
+Write a Sequence: Go to Sequences. Use {{first_name}} to make it personal. Use {Hi|Hey} to make it unique.
+Upload Leads: Go to Leads and import your targets.
+Launch: Go to Campaigns, click New Campaign, select your Sequence and Leads, and click START.
+⚠️ Beginner "Safety" Rules
+Rule #1: Never close the black terminal windows while using the platform.
+Rule #2: If things seem "stuck," run 
+force-stop.bat
+ and then 
+start-stack.bat
+ again.
+Rule #3: Don't send more than 30 emails per day per inbox when starting out. Scale slowly!
+You are now ready to dominate. If you see a green "ONLINE" status in the UI, you are "Unbannable."
+
+
+Comment
+Ctrl+Alt+M

@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: outreachforge
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/outreachforge?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-supersecret}
+    depends_on:
+      - postgres
+      - redis
+
+  worker-email:
+    build: ./backend
+    command: node workers/emailWorker.js
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/outreachforge?schema=public
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+
+  worker-reply:
+    build: ./backend
+    command: node workers/replyMonitor.js
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/outreachforge?schema=public
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+
+  worker-cron:
+    build: ./backend
+    command: node workers/cronWorker.js
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/outreachforge?schema=public
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+
+volumes:
+  postgres_data:

@@ -1,0 +1,77 @@
+export const uid = () => Math.random().toString(36).substr(2, 8);
+export const today = () => new Date().toISOString().split('T')[0];
+export const fmtNum = n => (n || 0).toLocaleString();
+export const fmtPct = n => ((n || 0) * 100).toFixed(1) + '%';
+export const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+
+export const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5555';
+
+export const INIT = {
+  user: { id: 'u1', name: 'Admin User', email: 'admin@outreachforge.io', role: 'admin', twofa: false },
+  users: [],
+  campaigns: [],
+  sequences: [],
+  domains: [],
+  inboxes: [],
+  leads: [],
+  webhooks: [],
+  apiKeys: [],
+  settings: {
+    app_url: 'http://localhost:5173',
+    queue_concurrency: 5,
+    log_level: 'info',
+    session_timeout: 24,
+    rate_limit_auth: 100,
+    rate_limit_unauth: 10,
+    inter_email_delay_min: 30,
+    inter_email_delay_max: 120,
+    imap_poll_interval: 60,
+    warmup_pool_min: 20,
+    smtp_backoff: [1, 5, 15, 60],
+    physical_address: 'System Default Address',
+    unsubscribe_page_url: 'http://localhost:5173/unsubscribe',
+    tracking_pixel: false,
+    data_retention_days: 365,
+    twofa_required: false,
+    warmup_internal_only: true,
+    dpa_signed: false,
+    dismissed_checklist: [],
+    ai_provider: 'openai',
+    ai_api_key: '',
+    ai_model: 'gpt-4o-mini',
+    ai_base_url: '',
+  },
+  auditLog: [],
+};
+
+export const statusMeta = {
+  active: { color: '#047857', bg: '#ecfdf5', border: '#a7f3d0' },
+  paused: { color: '#b45309', bg: '#fffbeb', border: '#fde68a' },
+  draft: { color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' },
+  completed: { color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe' },
+  error: { color: '#b91c1c', bg: '#fef2f2', border: '#fecaca' },
+  warming: { color: '#6d28d9', bg: '#f5f3ff', border: '#ddd6fe' },
+  retired: { color: '#64748b', bg: '#f1f5f9', border: '#cbd5e1' },
+  pending: { color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' },
+  queued: { color: '#b45309', bg: '#fffbeb', border: '#fde68a' },
+  sent: { color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe' },
+  processing: { color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe' },
+  replied: { color: '#047857', bg: '#ecfdf5', border: '#a7f3d0' },
+  bounced: { color: '#b91c1c', bg: '#fef2f2', border: '#fecaca' },
+  unsubscribed: { color: '#b45309', bg: '#fffbeb', border: '#fde68a' },
+  opted_out: { color: '#b91c1c', bg: '#fef2f2', border: '#fecaca' },
+  warning: { color: '#b45309', bg: '#fffbeb', border: '#fde68a' },
+  enabled: { color: '#047857', bg: '#ecfdf5', border: '#a7f3d0' },
+  disabled: { color: '#64748b', bg: '#f1f5f9', border: '#cbd5e1' },
+  admin: { color: '#6d28d9', bg: '#f5f3ff', border: '#ddd6fe' },
+  campaign_manager: { color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe' },
+  viewer: { color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' },
+  autolocked: { color: '#b91c1c', bg: '#fef2f2', border: '#fecaca' },
+  interested: { color: '#047857', bg: '#ecfdf5', border: '#a7f3d0' },
+  meeting_booked: { color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe' },
+  won: { color: '#6d28d9', bg: '#f5f3ff', border: '#ddd6fe' },
+  not_interested: { color: '#64748b', bg: '#f1f5f9', border: '#cbd5e1' },
+  opt_out: { color: '#b91c1c', bg: '#fef2f2', border: '#fecaca' },
+  ooo: { color: '#b45309', bg: '#fffbeb', border: '#fde68a' },
+  neutral: { color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' },
+};

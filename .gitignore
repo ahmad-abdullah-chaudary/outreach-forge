@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+desktop/node_modules/
+
+# Environment & Secrets
+.env
+backend/.env
+frontend/.env
+desktop-secrets.json
+app password.txt
+configurations.txt
+redis_debug.txt
+
+# Databases & Logs
+*.db
+*.db-journal
+*.sqlite
+*.log
+
+# Build & Installer Artifacts
+frontend/dist/
+desktop/dist-installer/
+backend/generated/
+*.tsbuildinfo
+
+# OS
+.DS_Store
+Thumbs.db
