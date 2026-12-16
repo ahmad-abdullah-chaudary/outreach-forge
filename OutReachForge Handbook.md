@@ -8,7 +8,7 @@
 
 ## 1. Introduction & Philosophy
 
-**OutReachForge** is a self-hosted cold email infrastructure, deliverability, warmup, and AI-assisted sales engagement platform. It is engineered to give solo founders, sales teams, and agencies 100% ownership of their sending infrastructure, prospect data, and AI keys—without per-inbox or per-seat SaaS markups.
+**OutReachForge** is a private, local-first cold email infrastructure, deliverability, warmup, and AI-assisted sales engagement platform. It is engineered to give email marketing agencies, sales teams, and solo founders 100% ownership of their sending infrastructure, prospect data, and AI keys—without per-inbox or per-seat SaaS markups (`$0/month` vs `$1,164–$4,296+/year` for SaaS alternatives).
 
 ### Deployment Modes
 1. **Desktop Mode (`OUTREACHFORGE_DESKTOP=1`)**: Runs inside Electron with embedded SQLite (`%APPDATA%\OutReachForge\outreachforge.db`) and an in-process persistent job queue (`DesktopJob` table). Requires zero external services.
