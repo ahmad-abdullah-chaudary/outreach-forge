@@ -89,39 +89,11 @@ OutReachForge/
 
 ## Installation & Quick Start
 
-### Option A: Windows Desktop Installer (Zero Dependencies)
+### : Windows Desktop Installer (Zero Dependencies)
 1. Download **`OutReachForge Setup 1.0.0.exe`** from [GitHub Releases](https://github.com/ahmad-abdullah-chaudary/outreach-forge/releases).
 2. Run the installer and launch **OutReachForge**.
 3. Complete the **First-Time Admin Setup** (Full Name, Email, Password).
 4. Data is persisted locally in `%APPDATA%\OutReachForge\outreachforge.db` using embedded SQLite and an in-process job queue — **no PostgreSQL or Redis setup required**.
-
-### Option B: Self-Hosted Server Stack (PostgreSQL + Redis)
-**Prerequisites**: Node.js 20+, PostgreSQL 15+, Redis 7+.
-
-```bash
-# 1. Install backend & frontend dependencies
-cd backend && npm install
-cd ../frontend && npm install
-
-# 2. Configure backend/.env (DATABASE_URL, REDIS_URL, JWT_SECRET, ENCRYPTION_KEY)
-# 3. Push schema & generate Prisma client
-cd ../backend
-npx prisma db push
-npx prisma generate
-
-# 4. Build frontend & start API + workers
-cd ../frontend && npm run build
-cd ../backend && npm start
-```
-For worker processes in server mode, run `npm run worker:cron`, `npm run worker:email`, `npm run worker:reply`, and `npm run worker:warmup` inside `backend/` (or use `start-stack.bat` on Windows / `docker-compose.yml`).
-
-### Option C: Build the Desktop Installer from Source
-```bash
-cd backend && npm install && npx prisma generate --schema=prisma/schema.sqlite.prisma
-cd ../frontend && npm install && npm run build
-cd ../desktop && npm install && npm run dist
-```
-The signed NSIS installer is generated in `desktop/dist-installer/`.
 
 ---
 
