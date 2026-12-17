@@ -1,6 +1,6 @@
 # OutReachForge Handbook
 
-**Version**: `1.0.2`  
+**Version**: `1.0.3`  
 **Author**: Ahmad Abdullah Chaudary ([Chaudary Global](https://chaudaryglobal.com))  
 **Repository**: https://github.com/ahmad-abdullah-chaudary/outreach-forge
 
