@@ -1,6 +1,6 @@
 # OutReachForge Handbook
 
-**Version**: `1.0.0`  
+**Version**: `1.0.1`  
 **Author**: Ahmad Abdullah Chaudary ([Chaudary Global](https://chaudaryglobal.com))  
 **Repository**: https://github.com/ahmad-abdullah-chaudary/outreach-forge
 
@@ -98,7 +98,7 @@ Configure your provider in **Settings → AI Copilot**:
 
 ## 9. Multi-Workspace, Webhooks & Booking Sync
 
-- **Workspaces**: Create isolated client workspaces from the sidebar switcher and share read-only **Client Portal** links (`/portal/:token`).
+- **Multi-Workspace & Public Funnel**: Create isolated client workspaces from the sidebar switcher, share read-only **Client Portal** links (`/portal/:token`), and enable **Settings → Public Funnel (Free)** (`Tailscale Funnel` or `Cloudflare Tunnel`) to expose your local engine over a free permanent HTTPS URL (`https://your-pc.ts.net`) for remote tracking, unsubscribe, portals, and booking webhooks.
 - **Outbound Webhooks**: Signed with `X-OutReachForge-Signature` (HMAC-SHA256). Includes 1-click recipes for Slack, Discord, and CRM sync.
 - **Inbound Booking Sync**: Point **Cal.com** or **Calendly** webhooks to `POST /api/public/booking-webhook` to mark prospects as `meeting_booked` and halt follow-ups automatically.
 
