@@ -6,7 +6,7 @@
     A complete, private, local-first alternative to Instantly.ai &amp; Smartlead — built for email marketing agencies, B2B teams, and solo founders who want unlimited scale at <strong>$0/month</strong>.
   </p>
   <p>
-    <a href="https://github.com/ahmad-abdullah-chaudary/outreach-forge/releases"><img src="https://img.shields.io/badge/release-v1.0.1-2563eb?style=flat-square" alt="Release v1.0.1" /></a>
+    <a href="https://github.com/ahmad-abdullah-chaudary/outreach-forge/releases"><img src="https://img.shields.io/badge/release-v1.0.2-2563eb?style=flat-square" alt="Release v1.0.2" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-059669?style=flat-square" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Docker-0f172a?style=flat-square" alt="Platform" />
     <img src="https://img.shields.io/badge/AI-BYOK%20Multi--Provider-7c3aed?style=flat-square" alt="BYOK AI" />
@@ -51,7 +51,7 @@ OutReachForge puts an enterprise cold-email stack under your full control—**wi
 - **100% Data Ownership & Privacy**: Your prospect lists, reply threads, warmups, and API credentials stay encrypted on your own machine or private server—never shared on multi-tenant SaaS infrastructure.
 - **Agency-Ready Client Isolation**: Switch between client workspaces in one click and send clients live, read-only **Client Portal** reporting links (`/portal/:token`).
 - **Raw-Cost BYOK AI**: Plug in OpenAI, Claude, Gemini, DeepSeek, OpenRouter, or free local Ollama models—no 10x AI credit markups.
-- **1-Click Windows App + Auto-Updates**: Install `OutReachForge Setup 1.0.1.exe` in seconds with zero PostgreSQL or Redis setup, and receive seamless in-app update notifications with changelogs.
+- **1-Click Windows App + Auto-Updates**: Install `OutReachForge Setup 1.0.2.exe` in seconds with zero PostgreSQL or Redis setup, and receive seamless in-app update notifications with changelogs.
 - **Free-Forever Public Funnel (Zero `localhost` Limits)**: Built-in **Tailscale Funnel** (`https://your-pc.ts.net`) & **Cloudflare Quick Tunnel** integration in **Settings → Public Funnel (Free)** so open/click tracking, one-click unsubscribe, Cal.com/Calendly webhooks, and Client Portals work publicly at `$0/forever`.
 
 ---
@@ -125,7 +125,7 @@ OutReachForge/
 ## Installation & Quick Start
 
 ### Windows Desktop Installer (Zero Dependencies)
-1. Download **`OutReachForge Setup 1.0.1.exe`** from [GitHub Releases](https://github.com/ahmad-abdullah-chaudary/outreach-forge/releases).
+1. Download **`OutReachForge Setup 1.0.2.exe`** from [GitHub Releases](https://github.com/ahmad-abdullah-chaudary/outreach-forge/releases).
 2. Run the installer and launch **OutReachForge**.
 3. Complete the **First-Time Admin Setup** (Full Name, Email, Password).
 4. Data is persisted locally in `%APPDATA%\OutReachForge\outreachforge.db` using embedded SQLite and an in-process job queue — **no PostgreSQL or Redis setup required**.
@@ -166,6 +166,7 @@ Released under the **[MIT License](LICENSE)** — Copyright © 2026 **Ahmad Abdu
 - **Organization**: [Chaudary Global](https://chaudaryglobal.com) · [info@chaudaryglobal.com](mailto:info@chaudaryglobal.com)
 
 If OutReachForge saves you recurring SaaS fees or helps power your outreach, consider supporting ongoing development:
+- **Payoneer**: `ahmadabdullahchaudary@gmail.com`
 - **Binance UID**: `573493421`
 - **Bitcoin (BTC)**: `1C7w4x5mbkxYedKQVQJboFrbPGtdSJHY7i`
 - **USDT (BEP-20)**: `0xf756ffee4a07e8e52f002920f3dc472af859e4a1`
